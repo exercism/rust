@@ -206,8 +206,16 @@ fn json_to_tera(value: serde_json::Value) -> Result<tera::Value> {
                 n.into()
             } else if let Some(n) = n.as_i128() {
                 n.into()
-            } else if let Some(n) = n.as_f64() {
-                n.into()
+            } else if let Some(n_f64) = n.as_f64() {
+                // This is a precaution in case problem-specifications adds a
+                // test with a number that doesn't losslessly fit into one of
+                // Rust's built-in number types. It can technically produce
+                // false positives, but fixing that prematurely isn't worth it.
+                anyhow::ensure!(
+                    format!("{n_f64:?}") == n.as_str(),
+                    "representing {n} as f64 might lose precision"
+                );
+                n_f64.into()
             } else {
                 anyhow::bail!("number does not fit into f64: {n}");
             }
