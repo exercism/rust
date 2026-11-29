@@ -1,5 +1,6 @@
 use std::{
     io::Write,
+    path::PathBuf,
     process::{Command, Stdio},
 };
 
@@ -115,11 +116,12 @@ fn generate_tests(slug: &str) -> Result<String> {
     template.register_filter("make_ident", make_ident);
     template.register_filter("fmt_num", fmt_num);
 
-    template.add_template_file(
-        format!("exercises/practice/{slug}/.meta/test_template.tera").as_str(),
-        Some("test_template.tera"),
-    )?;
-    if template.get_template_names().next().is_none() {
+    let template_path = PathBuf::from(format!(
+        "exercises/practice/{slug}/.meta/test_template.tera"
+    ));
+    if template_path.exists() {
+        template.add_template_file(template_path, Some("test_template.tera"))?;
+    } else {
         template
             .add_raw_template("test_template.tera", TEST_TEMPLATE)
             .context("failed to add default template")?;
