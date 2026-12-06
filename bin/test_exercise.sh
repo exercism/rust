@@ -51,7 +51,7 @@ for c in "${contents_to_copy[@]}"; do
     if [ ! -e "$exercise_path/$c" ]; then
         continue
     fi
-    cp -r "$exercise_path/$c" "$tmp_dir"
+    cp -R "$exercise_path/$c" "$tmp_dir"
 done
 
 # Move example files to where Cargo expects them

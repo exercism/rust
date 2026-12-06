@@ -78,7 +78,7 @@ verify_exercise() {
 
     (
         trap 'rm -rf "$tmp_dir"' EXIT    # remove tempdir when subshell ends
-        cp -r "${dir}/." "${tmp_dir}"
+        cp -R "${dir}/." "${tmp_dir}"
         cd "${tmp_dir}"
         # avoid version mismatch between lockfile and test runner
         rm Cargo.lock 2> /dev/null || true
