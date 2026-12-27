@@ -1768,3 +1768,34 @@ mod emoji {
         }
     }
 }
+
+#[cfg(feature = "io")]
+#[test]
+#[ignore]
+fn writer_handles_partial_writes() {
+    struct PartialWriter(Vec<u8>);
+
+    impl Write for PartialWriter {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            let len = buf.len().min(3);
+            self.0.extend_from_slice(&buf[..len]);
+            Ok(len)
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    let key = &[1, 2, 3, 4, 5];
+    let input = "the quick brown fox jumps over the lazy dog".as_bytes();
+    let expected: Vec<_> = Xorcism::new(key).munge(input).collect();
+
+    let mut partial_writer = PartialWriter(Vec::new());
+    Xorcism::new(key)
+        .writer(&mut partial_writer)
+        .write_all(input)
+        .unwrap();
+
+    assert_eq!(partial_writer.0, expected);
+}
