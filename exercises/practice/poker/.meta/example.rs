@@ -1,5 +1,6 @@
 use std::cmp::Ordering;
 use std::fmt;
+use std::str::FromStr;
 
 use counter::Counter;
 
@@ -51,10 +52,10 @@ impl fmt::Display for Suit {
     }
 }
 
-impl TryFrom<&str> for Suit {
-    type Error = &'static str;
+impl FromStr for Suit {
+    type Err = &'static str;
 
-    fn try_from(source: &str) -> Result<Self, Self::Error> {
+    fn from_str(source: &str) -> Result<Self, Self::Err> {
         use crate::Suit::*;
         match source {
             "S" => Ok(Spades),
@@ -115,10 +116,10 @@ impl PartialOrd for Rank {
     }
 }
 
-impl TryFrom<&str> for Rank {
-    type Error = &'static str;
+impl FromStr for Rank {
+    type Err = &'static str;
 
-    fn try_from(source: &str) -> Result<Self, Self::Error> {
+    fn from_str(source: &str) -> Result<Self, Self::Err> {
         use crate::Rank::*;
         match source {
             "A" => Ok(Ace),
@@ -148,8 +149,8 @@ struct Card {
 impl Card {
     fn try_from_split(source: &str, split: usize) -> Result<Self, &'static str> {
         Ok(Card {
-            rank: Rank::try_from(&source[..split])?,
-            suit: Suit::try_from(&source[split..])?,
+            rank: source[..split].parse()?,
+            suit: source[split..].parse()?,
         })
     }
 }
@@ -160,10 +161,10 @@ impl fmt::Display for Card {
     }
 }
 
-impl TryFrom<&str> for Card {
-    type Error = &'static str;
+impl FromStr for Card {
+    type Err = &'static str;
 
-    fn try_from(source: &str) -> Result<Self, Self::Error> {
+    fn from_str(source: &str) -> Result<Self, Self::Err> {
         match source.len() {
             3 => Card::try_from_split(source, 2),
             2 => Card::try_from_split(source, 1),
@@ -343,7 +344,7 @@ impl<'a> TryFrom<&'a str> for Hand<'a> {
     fn try_from(source: &'a str) -> Result<Self, Self::Error> {
         let mut cards = source
             .split_whitespace()
-            .map(Card::try_from)
+            .map(Card::from_str)
             .collect::<Result<Vec<_>, _>>()?;
         cards.sort_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Less));
         if cards.len() == 5 {
